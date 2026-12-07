@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Svaaya is India's beauty and wellness booking desk. Discover and book hair, makeup, nails, skin, mehndi and styling professionals near you."
+    />
+    <meta name="theme-color" content="#1c2c24" />
+    <title>svaaya — book the craft</title>
+    <link rel="icon" href="/img/logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Sora:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #efe8dc;
+      }
+      .loader {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        pointer-events: auto;
+      }
+      .loader-slice {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 50%;
+        background: #efe8dc;
+      }
+      .loader-slice-top {
+        top: 0;
+        border-bottom: 2px solid #d6ff3f;
+      }
+      .loader-slice-bottom {
+        bottom: 0;
+      }
+      .loader-face {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+      }
+      .loader-face img {
+        height: 52px;
+        width: auto;
+      }
+      .loader-row {
+        position: absolute;
+        left: 24px;
+        right: 24px;
+        bottom: 28px;
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        gap: 16px;
+        align-items: center;
+        font-family: "IBM Plex Mono", ui-monospace, monospace;
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: #141c18;
+      }
+      .loader-bar {
+        height: 2px;
+        background: rgba(20, 28, 24, 0.15);
+        width: min(220px, 30vw);
+      }
+      .loader-bar i {
+        display: block;
+        height: 100%;
+        background: #141c18;
+        transform: scaleX(0);
+        transform-origin: 0 50%;
+      }
+    </style>
+    <noscript><style>.loader { display: none !important; }</style></noscript>
+  </head>
+  <body>
+    <div class="progress" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+    <div class="cursor-ring" aria-hidden="true"></div>
+    <div class="cursor-dot" aria-hidden="true"></div>
+
+    <div class="loader" id="loader">
+      <div class="loader-slice loader-slice-top"></div>
+      <div class="loader-slice loader-slice-bottom"></div>
+      <div class="loader-face">
+        <img src="/img/logo.png" alt="" />
+        <div class="loader-row">
+          <span id="count">00</span>
+          <span>holding your place</span>
+          <span class="loader-bar"><i id="bar"></i></span>
+        </div>
+      </div>
+    </div>
+
+    <header class="nav" id="nav">
+      <a class="brand" href="#top" aria-label="svaaya home">
+        <img src="/img/logo.png" alt="svaaya" />
+      </a>
+      <div class="nav-actions">
+        <a class="text-cta nav-cta" href="#business">Setup my business <span aria-hidden="true">↗</span></a>
+        <button class="nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="menu" aria-label="Open menu">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="menu" id="menu" hidden>
+      <img class="menu-watermark" src="/img/logo.png" alt="" />
+      <div class="menu-auth">
+        <button type="button" class="auth-pill is-solid" data-auth="signin">Sign In</button>
+        <button type="button" class="auth-pill" data-auth="register">Register</button>
+      </div>
+      <div>
+        <p class="mono">For customers</p>
+        <a href="#top">Home</a>
+        <a href="#browse" data-open-browse="all">Find pros</a>
+        <a href="#browse" data-auth="register">Sign up to book</a>
+      </div>
+      <div>
+        <p class="mono">For professionals</p>
+        <a href="#business">Set up my business</a>
+        <a href="#business">How to get started</a>
+        <a href="#business">Manage your business</a>
+        <a href="#business">Elevate your client experience</a>
+        <a href="#business">Payments</a>
+        <a href="#voices">Stories</a>
+      </div>
+      <div>
+        <p class="mono">Svaaya</p>
+        <a href="#about">About us</a>
+        <a href="#about">Contact</a>
+        <a class="menu-cta text-cta" href="#business">Setup my business <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+
+    <div class="auth" id="auth" hidden>
+      <div class="auth-panel" role="dialog" aria-modal="true" aria-labelledby="auth-title">
+        <button class="auth-close" id="auth-close" type="button" aria-label="Close">×</button>
+        <p class="mono" id="auth-kicker">Welcome</p>
+        <h2 id="auth-title">Sign in</h2>
+        <form id="auth-form">
+          <label>
+            <span>Email</span>
+            <input type="email" name="email" required placeholder="you@email.com" autocomplete="email" />
+          </label>
+          <label>
+            <span>Password</span>
+            <input type="password" name="password" required placeholder="••••••••" autocomplete="current-password" minlength="6" />
+          </label>
+          <label class="auth-name" hidden>
+            <span>Full name</span>
+            <input type="text" name="name" placeholder="Your name" autocomplete="name" />
+          </label>
+          <button class="auth-submit" type="submit">Continue</button>
+        </form>
+        <p class="auth-switch mono">
+          <button type="button" id="auth-switch">Need an account? Register</button>
+        </p>
+        <p class="auth-note" id="auth-note" hidden></p>
+      </div>
+    </div>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="mono kicker"><span id="today">Mon 07 Dec</span> · booking open</p>
+          <h1>
+            <span class="sr-only">Book hair, makeup, nails, skin, mehndi and styling near you.</span>
+            <span aria-hidden="true">
+              <span class="line"><span class="line-inner">Book</span></span>
+              <span class="line">
+                <span class="line-inner">
+                  <span class="cycle" id="cycle"><span class="cycle-word" id="cycle-word">hair.</span></span>
+                </span>
+              </span>
+              <span class="line"><span class="line-inner">near you.</span></span>
+            </span>
+          </h1>
+          <div class="hero-aside">
+            <p class="lede">
+              Discover and book beauty &amp; wellness professionals near you. Skip the Instagram chase.
+            </p>
+            <form class="search" id="search" role="search" autocomplete="off">
+              <label class="sr-only" for="q">Search for services or professionals</label>
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+                <path d="M16.2 16.5L21 21" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+              </svg>
+              <input
+                id="q"
+                name="q"
+                type="text"
+                placeholder="Search services or pros"
+                role="combobox"
+                aria-expanded="false"
+                aria-controls="suggest"
+                aria-autocomplete="list"
+              />
+              <button class="search-go" type="submit">Search</button>
+              <ul class="suggest" id="suggest" role="listbox" hidden></ul>
+            </form>
+            <div class="filters">
+              <span class="chip is-on">Near you</span>
+              <div class="when">
+                <button class="chip" id="when-toggle" type="button" aria-expanded="false" aria-controls="when-pop">When</button>
+                <div class="when-pop" id="when-pop" hidden>
+                  <button type="button" data-when="Today">Today</button>
+                  <button type="button" data-when="Tomorrow">Tomorrow</button>
+                  <button type="button" data-when="This week">This week</button>
+                </div>
+              </div>
+            </div>
+            <ul class="craft-index">
+              <li><a href="#hair" data-jump="hair">Hair</a></li>
+              <li><a href="#makeup" data-jump="makeup">Make Up</a></li>
+              <li><a href="#nails" data-jump="nails">Nails</a></li>
+              <li><a href="#skin" data-jump="skin">Skin</a></li>
+              <li><a href="#mehndi" data-jump="mehndi">Mehndi</a></li>
+              <li><a href="#styling" data-jump="styling">Hair Styling</a></li>
+            </ul>
+            <a class="chair-link" href="#business">I run a chair <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+
+        <div class="collage" id="collage">
+          <a class="float f-skin" href="#skin" data-jump="skin" data-depth="8">
+            <span class="float-tilt"><img src="/img/skin.png" alt="Skin" width="388" height="226" /></span>
+          </a>
+          <a class="float f-mehndi" href="#mehndi" data-jump="mehndi" data-depth="14">
+            <span class="float-tilt"><img src="/img/mehndi.png" alt="Mehndi" width="789" height="658" /></span>
+          </a>
+          <a class="float f-hair" href="#hair" data-jump="hair" data-depth="18">
+            <span class="float-tilt"><img src="/img/hair.png" alt="Hair" width="388" height="226" /></span>
+          </a>
+          <a class="float f-makeup" href="#makeup" data-jump="makeup" data-depth="16">
+            <span class="float-tilt"><img src="/img/makeup.png" alt="Make up" width="388" height="226" /></span>
+          </a>
+          <a class="float f-styling" href="#styling" data-jump="styling" data-depth="22">
+            <span class="float-tilt"><img src="/img/styling.png" alt="Hair styling" width="231" height="213" /></span>
+          </a>
+          <a class="float f-nails" href="#nails" data-jump="nails" data-depth="20">
+            <span class="float-tilt"><img src="/img/nails.png" alt="Nails" width="180" height="126" /></span>
+          </a>
+        </div>
+      </section>
+
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track" data-marquee data-speed="32">
+          <div class="marquee-group">
+            <span>Hair</span><i></i><span>Make up</span><i></i><span>Nails</span><i></i><span>Skin</span><i></i><span>Mehndi</span><i></i><span>Hair styling</span><i></i>
+          </div>
+          <div class="marquee-group">
+            <span>Hair</span><i></i><span>Make up</span><i></i><span>Nails</span><i></i><span>Skin</span><i></i><span>Mehndi</span><i></i><span>Hair styling</span><i></i>
+          </div>
+        </div>
+      </div>
+
+      <section class="manifesto" id="point">
+        <p class="mono">02 — the point</p>
+        <h2 class="fill-text">
+          <span class="fill-ghost">Stop chasing clients in the DMs. The chair should be the loud part.</span>
+          <span class="fill-solid">Stop chasing clients in the DMs. The chair should be the loud part.</span>
+        </h2>
+        <p class="manifesto-copy">
+          Svaaya is where people find verified beauty and wellness professionals, and where those professionals stop running the business out of an inbox.
+        </p>
+      </section>
+
+      <section class="services" id="services">
+        <div class="services-track" id="services-track">
+          <article class="panel panel-intro">
+            <div class="intro-grid">
+              <div>
+                <p class="mono">03 — the crafts</p>
+                <h2>Six crafts.<br />One booking.</h2>
+                <p>Hair, make up, nails, skin, mehndi, hair styling. Scroll sideways and pick the hands.</p>
+                <p class="scroll-hint"><span>Keep scrolling →</span></p>
+              </div>
+              <div class="intro-stack" aria-hidden="true">
+                <img src="/img/hair.png" alt="" />
+                <img src="/img/makeup.png" alt="" />
+                <img src="/img/mehndi.png" alt="" />
+              </div>
+            </div>
+          </article>
+
+          <article class="panel" id="hair" data-service="hair" style="--bg:#24156e;--fg:#f6f1e8;--slab:#d6ff3f">
+            <div class="panel-copy">
+              <p class="mono">01 / 06</p>
+              <h3>Hair</h3>
+              <p>Colour, cuts, texture, the hour that starts when it said it would.</p>
+              <button class="book-link" type="button" data-open-browse="hair">Book hair</button>
+            </div>
+            <figure class="shot"><img src="/img/hair.png" alt="" width="388" height="226" /></figure>
+          </article>
+
+          <article class="panel" id="makeup" data-service="makeup" style="--bg:#ecdbe6;--fg:#241820;--slab:#141c18">
+            <div class="panel-copy">
+              <p class="mono">02 / 06</p>
+              <h3>Make up</h3>
+              <p>Faces for the wedding, the shoot, the Tuesday that still wants a look.</p>
+              <button class="book-link" type="button" data-open-browse="makeup">Book make up</button>
+            </div>
+            <figure class="shot"><img src="/img/makeup.png" alt="" width="388" height="226" /></figure>
+          </article>
+
+          <article class="panel" id="nails" data-service="nails" style="--bg:#e5d6e0;--fg:#241820;--slab:#141c18">
+            <div class="panel-copy">
+              <p class="mono">03 / 06</p>
+              <h3>Nails</h3>
+              <p>Sets, gels, the detail people look at twice.</p>
+              <button class="book-link" type="button" data-open-browse="nails">Book nails</button>
+            </div>
+            <figure class="shot"><img src="/img/nails.png" alt="" width="180" height="126" /></figure>
+          </article>
+
+          <article class="panel" id="skin" data-service="skin" style="--bg:#1b1464;--fg:#f4efe6;--slab:#d6ff3f">
+            <div class="panel-copy">
+              <p class="mono">04 / 06</p>
+              <h3>Skin</h3>
+              <p>Facials and the slower kind of glow.</p>
+              <button class="book-link" type="button" data-open-browse="skin">Book skin</button>
+            </div>
+            <figure class="shot"><img src="/img/skin.png" alt="" width="388" height="226" /></figure>
+          </article>
+
+          <article class="panel" id="mehndi" data-service="mehndi" style="--bg:#146b32;--fg:#f3ffe6;--slab:#d6ff3f">
+            <div class="panel-copy">
+              <p class="mono">05 / 06</p>
+              <h3>Mehndi</h3>
+              <p>Fine lines for the palm, the party, the photograph.</p>
+              <button class="book-link" type="button" data-open-browse="mehndi">Book mehndi</button>
+            </div>
+            <figure class="shot"><img src="/img/mehndi.png" alt="" width="789" height="658" /></figure>
+          </article>
+
+          <article class="panel" id="styling" data-service="styling" style="--bg:#4316a8;--fg:#f6f1e8;--slab:#d6ff3f">
+            <div class="panel-copy">
+              <p class="mono">06 / 06</p>
+              <h3>Styling</h3>
+              <p>Blowouts, buns, the last look before you leave.</p>
+              <button class="book-link" type="button" data-open-browse="styling">Book styling</button>
+            </div>
+            <figure class="shot"><img src="/img/styling.png" alt="" width="231" height="213" /></figure>
+          </article>
+        </div>
+      </section>
+
+      <section class="browse" id="browse" hidden>
+        <div class="browse-bar">
+          <button class="browse-back" id="browse-back" type="button">← Back</button>
+          <form class="browse-search" id="browse-search" role="search">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.6"></circle>
+              <path d="M16.2 16.5L21 21" fill="none" stroke="currentColor" stroke-width="1.6"></path>
+            </svg>
+            <input id="bq" type="search" placeholder="Search services or professionals" />
+            <button type="submit">Search</button>
+          </form>
+          <div class="browse-meta">
+            <button class="chip is-on" id="near-chip" type="button">Near you</button>
+            <div class="when">
+              <button class="chip" id="browse-when" type="button" aria-expanded="false" aria-controls="browse-when-pop">When</button>
+              <div class="when-pop" id="browse-when-pop" hidden>
+                <button type="button" data-browse-when="Today">Today</button>
+                <button type="button" data-browse-when="Tomorrow">Tomorrow</button>
+                <button type="button" data-browse-when="This week">This week</button>
+              </div>
+            </div>
+          </div>
+          <nav class="craft-tabs" id="craft-tabs" aria-label="Crafts"></nav>
+        </div>
+
+        <div class="browse-tools">
+          <div class="venue-filters" id="venue-filters">
+            <button type="button" data-venue="all" class="is-on">All</button>
+            <button type="button" data-venue="home">In Home</button>
+            <button type="button" data-venue="salon">At Salon</button>
+          </div>
+          <label class="sort-wrap">
+            <span>Sort by</span>
+            <select id="sort-by">
+              <option value="match">Best Match</option>
+              <option value="rating">Top Rated</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="chip-rail" id="chip-rail"></div>
+        <p class="browse-count mono" id="browse-count">0 pros</p>
+        <div class="pro-grid" id="pro-grid"></div>
+      </section>
+
+      <div class="pro-sheet" id="pro-sheet" hidden>
+        <div class="pro-sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+          <button class="auth-close" id="sheet-close" type="button" aria-label="Close">×</button>
+          <div class="sheet-hero">
+            <img id="sheet-image" src="/img/hair.png" alt="" />
+            <button class="heart sheet-heart" type="button" aria-label="Save" data-heart></button>
+          </div>
+          <div class="sheet-body">
+            <p class="mono" id="sheet-venue">At salon</p>
+            <h2 id="sheet-title">Pro</h2>
+            <p class="sheet-meta" id="sheet-meta"></p>
+            <div class="sheet-services" id="sheet-services"></div>
+            <button class="auth-submit" id="sheet-book" type="button">Book now</button>
+          </div>
+        </div>
+      </div>
+
+      <section class="trending" id="trending">
+        <p class="mono">04 — loud right now</p>
+        <h2>Trending now</h2>
+        <p class="section-lede">Popular nail artists, make up artists, and hair stylists.</p>
+        <div class="trends">
+          <a class="trend" href="#browse" data-open-browse="nails">
+            <span class="mono">01</span>
+            <span class="trend-copy">
+              <strong>Popular nail artists</strong>
+              <em>Book now</em>
+            </span>
+            <img src="/img/nails.png" alt="" width="180" height="126" />
+          </a>
+          <a class="trend" href="#browse" data-open-browse="makeup">
+            <span class="mono">02</span>
+            <span class="trend-copy">
+              <strong>Popular make up artists</strong>
+              <em>Book now</em>
+            </span>
+            <img src="/img/makeup.png" alt="" width="388" height="226" />
+          </a>
+          <a class="trend" href="#browse" data-open-browse="styling">
+            <span class="mono">03</span>
+            <span class="trend-copy">
+              <strong>Popular hair stylists</strong>
+              <em>Book now</em>
+            </span>
+            <img src="/img/styling.png" alt="" width="231" height="213" />
+          </a>
+        </div>
+      </section>
+
+      <section class="business" id="business">
+        <div class="biz-head">
+          <p class="mono">05 — for the chair</p>
+          <h2>Set up your<br />business on<br /><em>Svaaya.</em></h2>
+          <p>Join the largest network of clients searching for top professionals.</p>
+        </div>
+        <div class="biz-list">
+          <button class="biz-row" type="button" aria-expanded="false">
+            <span class="biz-top">
+              <span class="mono">01</span>
+              <span class="biz-title">Grow your business</span>
+              <span class="biz-more">Learn more</span>
+            </span>
+            <span class="biz-body-wrap">
+              <span class="biz-body">Unlock business growth by using our marketing and management tools to attract new clients.</span>
+            </span>
+          </button>
+          <button class="biz-row" type="button" aria-expanded="false">
+            <span class="biz-top">
+              <span class="mono">02</span>
+              <span class="biz-title">Manage your business</span>
+              <span class="biz-more">Learn more</span>
+            </span>
+            <span class="biz-body-wrap">
+              <span class="biz-body">Take charge of your business and make booking and scheduling simple, fast, and effortless.</span>
+            </span>
+          </button>
+          <button class="biz-row" type="button" aria-expanded="false">
+            <span class="biz-top">
+              <span class="mono">03</span>
+              <span class="biz-title">Elevate your client experience</span>
+              <span class="biz-more">Learn more</span>
+            </span>
+            <span class="biz-body-wrap">
+              <span class="biz-body">Prioritise client satisfaction with features that make every booking smooth, simple, and professional.</span>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <section class="voices" id="voices">
+        <div class="voices-head">
+          <p class="mono">06 — from the chair</p>
+          <h2>What people<br />are saying</h2>
+        </div>
+        <div class="voices-stack">
+          <article class="quote">
+            <div class="quote-inner">
+              <div>
+                <p class="stars" aria-label="5 stars">★★★★★</p>
+                <p class="quote-text">I was tired of chasing clients on Instagram DMs. With Svaaya, my calendar finally feels organised and serious. Real bookings, real payments, no chaos. For the first time, I feel like I'm running a proper beauty business.</p>
+              </div>
+              <p class="mono quote-name">Aaliya K.</p>
+            </div>
+          </article>
+          <article class="quote">
+            <div class="quote-inner">
+              <div>
+                <p class="stars" aria-label="5 stars">★★★★★</p>
+                <p class="quote-text">I joined just to experiment honestly. Within two weeks, I got clients who actually respected my pricing. That changed everything for me. Svaaya made me feel valued, not negotiable.</p>
+              </div>
+              <p class="mono quote-name">Nisha V.</p>
+            </div>
+          </article>
+          <article class="quote">
+            <div class="quote-inner">
+              <div>
+                <p class="stars" aria-label="5 stars">★★★★★</p>
+                <p class="quote-text">I always depended on references. Svaaya gave me strangers who trusted me instantly because of my profile and reviews. That feeling is indescribable. My confidence and income both went up.</p>
+              </div>
+              <p class="mono quote-name">Farheen S.</p>
+            </div>
+          </article>
+          <article class="quote">
+            <div class="quote-inner">
+              <div>
+                <p class="stars" aria-label="5 stars">★★★★★</p>
+                <p class="quote-text">What surprised me most was how smooth the bookings were. No last-minute cancellations, no confusion. It feels premium, both for me and my clients. I finally feel like a brand, not just a freelancer.</p>
+              </div>
+              <p class="mono quote-name">Kunal A.</p>
+            </div>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer" id="about">
+      <div class="marquee slim" aria-hidden="true">
+        <div class="marquee-track" data-marquee data-speed="48" data-reverse="true">
+          <div class="marquee-group">
+            <span>Real bookings</span><span>Real payments</span><span>No chaos</span><span>Verified pros</span><span>India</span>
+            <span>Real bookings</span><span>Real payments</span><span>No chaos</span><span>Verified pros</span><span>India</span>
+          </div>
+          <div class="marquee-group">
+            <span>Real bookings</span><span>Real payments</span><span>No chaos</span><span>Verified pros</span><span>India</span>
+            <span>Real bookings</span><span>Real payments</span><span>No chaos</span><span>Verified pros</span><span>India</span>
+          </div>
+        </div>
+      </div>
+      <div class="foot">
+        <div class="foot-about">
+          <p class="mono">About svaaya</p>
+          <p>
+            Svaaya is India's trusted beauty and wellness booking platform. Customers can discover and book verified beauty and wellness professionals with confidence. Professionals can showcase their work, manage bookings, and grow their business effortlessly.
+          </p>
+        </div>
+        <nav class="foot-col" aria-label="Site">
+          <a href="#top">Home</a>
+          <a href="#about">About</a>
+        </nav>
+        <nav class="foot-col" aria-label="Find">
+          <a href="#browse" data-open-browse="all">Search</a>
+          <a href="https://svaaya.com" target="_blank" rel="noreferrer">Instagram</a>
+          <a href="#about">Contact</a>
+        </nav>
+        <nav class="foot-col" aria-label="Policies">
+          <a href="https://svaaya.com" target="_blank" rel="noreferrer">Privacy policy</a>
+          <a href="https://svaaya.com" target="_blank" rel="noreferrer">Terms of service</a>
+        </nav>
+        <a class="foot-logo" href="#top" aria-label="Back to top">
+          <img src="/img/logo.png" alt="" />
+        </a>
+        <p class="mono foot-copy">© 2026 Svaaya. All rights reserved.</p>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
